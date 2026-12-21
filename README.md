@@ -25,7 +25,7 @@ Always keep the original backup. The editor downloads a backup before every edit
 - Presets
 - Integrity center
 - Save vault
-- English and French (EN/FR)
+- 15 languages: Arabic, German, English, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Portuguese, Russian, Turkish, Ukrainian, Chinese. English is the default; Arabic renders right-to-left.
 - Works on PC and mobile browsers
 
 ## Format summary
