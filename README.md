@@ -1,12 +1,14 @@
 # sav-vi
 
-GTA VI save editor for Xbox and PC port saves
+GTA VI save editor for Xbox and PC port saves.
+
+Open it: [starkillervv.github.io/sav-vi](https://starkillervv.github.io/sav-vi/)
 
 ## What it is
 
-sav-vi is a single-file, fully offline, in-browser editor for the Xbox-family GTA VI save format used by the PC ports. There is nothing to install and nothing is uploaded anywhere. Open `index.html` locally, or use the GitHub Pages site for this repository, and load a save set folder to begin.
+sav-vi is a single-file, fully offline, in-browser editor for the Xbox-family GTA VI save format used by the PC ports. There is nothing to install and nothing is uploaded anywhere. Open `index.html` locally, or use the GitHub Pages site, and load a save set folder to begin.
 
-All parsing, editing, and re-encoding happens in your browser on your own machine.
+All parsing, editing, and re-encoding happens in your browser on your own machine. It works on PC and on a phone.
 
 ## Experimental
 
@@ -16,17 +18,22 @@ Always keep the original backup. The editor downloads a backup before every edit
 
 ## Features
 
-- Profile settings editing
-- SARC story save decoding with economy editing and stat mirrors
-- Inventory editing and Add Item
-- Vehicles editing
+- Profile settings, with dictionary names where a name is already proven
+- SARC story save decoding, economy editing, and stat mirrors
+- Inventory cards with quantity steppers, plus a table view
+- Add Item: search the full dictionary, including items the character does not own yet. A proven slot is caution. A borrowed slot is experimental and exports only in Expert Mode
+- Weapons dictionary, filtered from the same item list
+- Garage cards, Change car, and a search box on a loaded garage
+- Hash interpreter on Summary. Type a name or a `0x` hash, then copy it. Items and vehicles are listed before settings
+- Item, weapon, and vehicle dictionaries can be browsed before a save is loaded. Adding still needs a save
 - Stats browser
 - Compare and merge
 - Presets
 - Integrity center
 - Save vault
-- 15 languages: Arabic, German, English, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Portuguese, Russian, Turkish, Ukrainian, Chinese. English is the default; Arabic renders right-to-left.
-- Works on PC and mobile browsers
+- Expert Mode can export game-breaking edits after a warning. The untouched backup still downloads first
+- 15 languages: Arabic, German, English, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Portuguese, Russian, Turkish, Ukrainian, Chinese. English is the default. Arabic renders right to left
+- Phone layout: one swipeable tab row, collapsed load instructions, and larger tap targets
 
 ## Format summary
 
@@ -38,17 +45,17 @@ See [FORMAT.md](FORMAT.md) for the full format map, including container layouts,
 
 Format facts and derivations are credited to:
 
-- NotHGM/save-garage and jazzbuzz/astraxo-gta6-save-editor (GPL-3.0). Facts are cited; this editor is a clean-room implementation and no code was copied from those projects.
+- [NotHGM/save-garage](https://github.com/NotHGM/save-garage) and [jazzbuzz/astraxo-gta6-save-editor](https://github.com/jazzbuzz/astraxo-gta6-save-editor) (GPL-3.0). Facts are cited. This editor is a clean-room implementation and no code was copied from those projects.
 - CoreyLyu76/gta6-save-editor, for the economy model.
 
 ## Key source note
 
 The SARC key values originate from alfizari/GTA-6-Save-decrypt (no licence) and are NOT reproduced in this repository's text.
 
-The editor verifies any user-supplied key file against the published SHA-256 fingerprint `b988fa760a79070220eefecbf274a5fc549f49d4d983a1d54cb6ac878ec09ebb`. Supply your own key file in the editor; it is checked against that fingerprint before use and is never uploaded.
+The editor verifies any user-supplied key file against the published SHA-256 fingerprint `b988fa760a79070220eefecbf274a5fc549f49d4d983a1d54cb6ac878ec09ebb`. Supply your own key file in the editor. It is checked against that fingerprint before use and is never uploaded.
 
 ## Files
 
-- `index.html` - the complete editor, a single self-contained file
-- `FORMAT.md` - the full save format documentation
-- `README.md` - this file
+- `index.html` — the complete editor, a single self-contained file
+- `FORMAT.md` — the full save format documentation
+- `README.md` — this file
