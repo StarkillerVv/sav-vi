@@ -872,3 +872,131 @@ complete load gate as far as the files can show, and SARC editing stands
 as proven end to end. If it fails, the failure is load-side and
 game-side, the file-level map stands as written, and the next hunt is in
 the binary, not in the save format.
+
+# Addendum F: Change car (2026-12-21), the vehicle-record identity write
+
+The Vehicles panel now carries a Change car dropdown on every vehicle
+record. This addendum records the write it performs and the proofs
+behind it. All counts below were recomputed on the two sample
+containers (SARC0001 and SARC0015, 14 vehicle records each, 28 records
+in total) with the editor build that ships the feature.
+
+## F1. The record layout the write relies on
+
+A vehicle record is an element of the array at key $0x74b31be3 in the
+vehicles block ($0x7e56d644). Its Saved data field ($0x08ccb621) is a
+{"$content":"char_array","$data":[...]} object whose $data array is the
+record blob, one number per byte. Inside the blob:
+
+- bytes 16-19 hold a u32 LE spec hash;
+- bytes 20-23 hold a u32 LE model hash.
+
+The model hash is the key of the proven vehicle table (325 entries: the
+324 vehicles.tsv models plus the sourced GTA+ Elegy edition entry). The
+spec hash is joaat(model + "_base_spec"), where joaat is the
+case-sensitive Jenkins one-at-a-time hash over the ASCII bytes of the
+string and model is the internal model name from the table.
+
+Gate result: for all 28 sample records, the u32 LE at offset 20 equals
+the record's model hash and the u32 LE at offset 16 equals
+joaat(model + "_base_spec"), 28 of 28 on both checks. The string joaat
+used for this was itself proven first: joaat("carbonrs") = 0x00abb0c0,
+and it reproduces all 324 table name/hash pairs, 324 of 324. The
+editor's existing joaatSigned over ASCII byte arrays with seed 0 was
+also proven equal to the string joaat on every model name and every
+model + "_base_spec" string, 650 of 650.
+
+## F2. The GTA+ Elegy edition exception
+
+One table entry is an edition, not a base model: model hash 0x88093e1b,
+shown as "elegy (GTA+ edition)". Its spec hash does not follow the
+edition name. For this entry the spec is computed from the base model:
+joaat("elegy_base_spec") = 0x6e011784, while the model hash written at
+offset 20 is 0x88093e1b itself. Both sample containers carry this
+record (index 3 in each), and it satisfies F1 only under this rule. In
+the editor's dropdown data the entry's model name is "elegy", which is
+what makes the general rule produce the right spec with no special
+case in the write path.
+
+## F3. The record checksum is CRC32 of the blob
+
+The record's Checksum field ($0x5405a4f4) is the CRC32 of the record
+blob bytes. Prior art on disk states and enforces exactly this:
+research/prior-art/astraxo-gta6-save-editor/engine/money.py:339 ("$0x5405a4f4
+is the CRC32 of the bytes"), money.py:1468 (save verification recomputes
+zlib.crc32 over the $data bytes and fails the save if it differs from
+$0x5405a4f4), and its test suite asserts the equality on real records
+(engine/test_neon_vehicles.py:1963). The CRC32 is the standard
+reflected CRC-32 (polynomial 0xEDB88320, init and final XOR 0xFFFFFFFF),
+the same function as zlib.crc32 and the same function as the editor's
+own crc32 (used until now only for ZIP entries); the two
+implementations were cross-checked against each other and against the
+stored values.
+
+Gate result: for all 28 sample records, CRC32 of the blob bytes equals
+the stored $0x5405a4f4, 28 of 28. Any write that changes blob bytes
+without recomputing this field leaves a record whose stored checksum
+no longer matches its bytes, so the Change car write always recomputes
+it.
+
+## F4. The write, as one atomic action
+
+Choosing a car in the dropdown performs exactly three value changes,
+and nothing else:
+
+1. the new model's spec hash (F1, with the F2 rule) as u32 LE at blob
+   bytes 16-19;
+2. the new model's hash as u32 LE at blob bytes 20-23;
+3. the Checksum field ($0x5405a4f4) set to CRC32 of the new blob (F3).
+
+The three changes are applied as ONE bundled change record, not as
+separate edits. The change record uses a dedicated loc.kind
+("sarcveh", following the panel's existing "sarcadd" precedent for
+bundled actions) whose loc carries both text spans (the whole $data
+array value and the checksum scalar) plus the complete old and new
+values for both. Applying it splices both spans into the section text
+in a single pass (the existing multi-span splice helper, descending
+offset order) and stores the result with one text write, so no
+intermediate state with a new car and a stale checksum, or the reverse,
+ever exists in the working copy. Undo, redo and Timeline revert call
+the same apply function with the old or new value pair, so they also
+move the blob and the checksum together; a half-applied Change car is
+not reachable through the UI. The whole $data array is the splice unit
+for the blob span: the sample $data texts are canonical compact JSON
+(verified 28 of 28), so re-serializing the array changes only the
+intended byte tokens.
+
+Properties of the write:
+
+- Risk class: caution, the panel's class for vehicle identity changes.
+  It never lands in game-breaking, so it cannot block export.
+- The record ID ($0x1b60404d) never changes; only bytes inside the
+  record and its checksum move. The inventory list-2 row that
+  references the record names the record ID, so no derived inventory
+  edit is needed.
+- Choosing the car the record already is, is a no-op: no change
+  record is created.
+- A record whose blob is shorter than 24 bytes is refused with a
+  message and no write: bytes 16-23 would fall outside the blob and
+  assigning them would extend the record.
+- The change appears in the undo stack, the edit Timeline and the
+  risk manifest with the label "<container> vehicle <n> change car
+  <old car> -> <new car>", with the old and new car names as the
+  record's displayed values and a note describing the write.
+- Container-level integrity on export is unchanged: the edited
+  section text flows through the normal SARC rebuild, which recomputes
+  the JSAV index, header checksum and trailer as for any other edit.
+
+## F5. The dropdown data
+
+The dropdown lists all 325 table entries grouped by vehicle category
+in spawner order (25 categories; the one empty category is not
+rendered), built from work/changecar/categories.json, whose model keys
+and names were verified identical to the editor's vehicle table, 325
+of 325. Each option shows the display name with the internal model
+name in parentheses, and the record's current car is pre-selected.
+Category names are game data and are shown untranslated, like model
+names elsewhere in the panel. Only the feature's own UI strings (the
+"Change car" label, one intro sentence and the short-record refusal)
+go through the panel's localization, appended to the string table in
+the append-only position so every locale stays index-aligned.
