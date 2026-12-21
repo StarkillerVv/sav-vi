@@ -20,7 +20,7 @@ Always keep the original backup. The editor downloads a backup before every edit
 
 - Profile settings, with dictionary names where a name is already proven
 - SARC story save decoding, economy editing, and stat mirrors
-- Inventory cards with quantity steppers, plus a table view
+- Inventory cards with quantity steppers, plus a table view. Names come from the research item table (about 5,800). When an option hash has no name, the card uses the proven slot name, for example a Baller paint slot, and marks it slot. A likely name is marked probable.
 - Add Item: search the full dictionary, including items the character does not own yet. A proven slot is caution. A borrowed slot is experimental and exports only in Expert Mode
 - Weapons dictionary, filtered from the same item list
 - Garage cards, Change car, and a search box on a loaded garage
