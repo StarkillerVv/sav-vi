@@ -1000,3 +1000,66 @@ names elsewhere in the panel. Only the feature's own UI strings (the
 "Change car" label, one intro sentence and the short-record refusal)
 go through the panel's localization, appended to the string table in
 the append-only position so every locale stays index-aligned.
+
+
+# Addendum G: save slots are independent containers, and the editor's container dropdown (2026-12-21)
+
+## G1. One profile set, several independent save slots
+
+A loaded save set is one profile folder holding several containers.
+Two of them are profile-level and shared by the whole set:
+
+- Player, the small player record.
+- SettingsProfileSettings, the profile settings JSON.
+
+Every SARC container in the set (flag 3, for example SARC0001 and
+SARC0015) is a separate, independent story save slot. The slots share
+the profile containers, but their story data is fully independent:
+each slot carries its own money, inventories, vehicles, stats and
+progress. In the reference sample set the two slots were saved three
+days apart and differ, among other things, by one money movement of
+508 in the first checking box (29,595 in SARC0001 against 29,087 in
+SARC0015). The number in a SARC name is a slot identifier, not a
+count of saves. Which slot a game treats as its autosave cannot be
+proven from the files alone.
+
+## G2. How the editor scopes editing to the selected slot
+
+The editor shows a container dropdown between the action bar and the
+tab row, listing every loaded container by name with its kind (save
+slot, player record, profile settings), its version folder, its size,
+and, for a save slot, the stored completion percentage from its ASAV
+header. The dropdown drives the panels below it:
+
+- A save slot selected: the tab row presents that slot's story
+  sections (Characters, Economy, Inventory, Mods, Stats, Garage,
+  Weapons, Story, World, Collectibles, Completion, and the economy
+  presets), and every one of them reads and edits only that slot.
+- Player selected: only the Player panel is presented.
+- SettingsProfileSettings selected: only the Settings panel (and the
+  settings presets) is presented.
+
+Set-level tools (Summary, Containers, Compare, Timeline, Export,
+Integrity, Vault, Report, About) stay in the tab row for every
+selection. The Containers panel shows the selected container only,
+because it carries the per-container byte tools. The Compare panel's
+SARC money merge targets the selected slot and names it in its
+header. Chaos tools, which edit only Player and Settings fields, are
+offered only while one of those two containers is selected.
+
+Every editing panel carries a badge in its header naming the
+container it edits, and the badge follows the selection. Edit records
+have always carried their container name; the Timeline and the export
+manifest print it in front of every change, so a change always names
+the slot it touched.
+
+Edits are stored per container, so switching slots never moves or
+loses an edit: each slot keeps its own changes, and the panels show
+each slot's own current values when it is selected again. Export
+always writes the complete set. A slot the user never edited exports
+byte-identical, proven on the sample set: editing SARC0015's first
+checking box changed exactly 5 leaves in SARC0015 (the box and its
+four derived totals) and 0 of the 215,547 leaves in SARC0001, and the
+later SARC0001 edit left SARC0015's decoded body untouched. A set
+with a single SARC behaves exactly as before, with that slot selected
+by default.
