@@ -433,7 +433,7 @@ accepts edited payloads at all (game-side signing may exist, see D4).
   save-garage associates with PS5) inside an Xbox-family tree, yet its blob 1
   validates perfectly. Meaning OPEN.
 
-## D3. SARC transform stack, corroborated (still not decodable here)
+## D3. SARC transform stack, corroborated (decoded in phase 2; see Addendum E)
 Per save-garage (GPL-3.0, facts cited, no code copied): AES-256-CTR (fixed
 key, fixed counter) over PKCS#7-padded raw LZ4 over a JSAV v3 JSON document;
 the last 32 bytes are a keyed SHA-256 trailer (HMAC with pre-absorbed pad
@@ -441,11 +441,15 @@ states). The exact PKCS#7 pad lengths implied by our header sizes (3 and 5
 bytes) match, which corroborates the stack on our samples. The four key values
 are NOT in save-garage's repo: they enter as a user-supplied file,
 fingerprint-checked against a published SHA-256 (origin: alfizari's
-GTA-6-Save-decrypt, no licence). Without that key material the SARC payloads
-remain sealed: no decode, no edit, byte-identical export. Any candidate key
-file can now be checked against the published fingerprint before use.
+GTA-6-Save-decrypt, no licence). Final state (2026-12-20): the standalone editor recombines its embedded
+XOR-split shares in memory at startup and fingerprint-checks the result; on
+a pass both SARC payloads decode automatically, no key file needed. Copies
+without the embedded shares (the Space variant) still need supplied key
+material; without any verified material the SARC payloads remain sealed: no
+decode, no edit, byte-identical export. Any candidate key file can still be
+checked against the published fingerprint before use.
 
-## D4. Where the gameplay data lives (proven by prior art, gated for us)
+## D4. Where the gameplay data lives (proven by prior art; decoded and editable since phase 2)
 Save-garage's decoded story JSAV carries the gameplay surface: money as
 currency_cash capacity boxes under bank_checking and bank_savings plus a
 wallet box, with four stat mirrors; garages, wardrobe, completion and
@@ -453,8 +457,9 @@ teleport data likewise. CoreyLyu76's economy model (checking cap 85,000
 raised to 1,985,000; Family Savings 100,000 raised to 2,000,000; wallet cap
 20,000) describes the same boxes on PS5. None of these fields exist in our
 proven Xbox data (Settings JSON or Player record): the entire gameplay
-surface is gated on the SARC key material in D3. The editor's gated panels
-stand as built.
+surface lives in the SARC payloads. Since phase 2 the editor decodes them
+(see Addendum E): the money model, inventories, vehicles, stats, story and
+world panels are live. What stays gated is listed precisely in E8.
 
 ## D5. Settings key naming, final state
 147 of 219 distinct Settings hashes are named in research/catalogs.json
@@ -475,9 +480,11 @@ research/prior-art-save-garage.md for the stack's origin. Section 4.4's
 "Decode status: BLOCKED" is retired: the SARC payloads are decoded, mapped,
 and re-encoded with proof on both samples. What Addendum D3 recorded as
 corroborated is now PROVEN end to end, with one condition stated wherever it
-matters: the decode and encode proofs run with user-supplied key material
-(see E1). Without that material the payloads remain sealed in practice, but
-the transform is no longer unknown.
+matters: the decode and encode proofs run with fingerprint-verified key material
+(see E1). The standalone editor supplies that material itself at startup
+from its embedded XOR-split shares, so unlock is automatic there; copies
+without the shares stay sealed until material is supplied, but the
+transform is no longer unknown.
 
 ## E1. The SARC decode stack, PROVEN on both samples
 
@@ -787,10 +794,12 @@ Section 8 gated table:
 - "Any SARC content read or write" moves from gated to PROVEN WITH
   KEYS: reading, editing, and writing SARC content (story state, money,
   inventories, stats, and the other cataloged blocks) is proven at the
-  container level, conditional on the user-supplied, fingerprint-verified
-  key material of E1. Without that material, SARC containers are still
-  exported byte-identical, not because the format is unknown but because
-  the keys are not ours to record or ship.
+  container level, conditional on the fingerprint-verified key material
+  of E1. The standalone build carries that material as embedded XOR-split
+  shares and unlocks automatically on load; no key value appears in the
+  file in any tested encoding (extraction scan, see
+  research/final-fix-report.md). Copies without the shares (the Space
+  variant) stay sealed until material is supplied there.
 - "SARC payload size changes and recompression" likewise moves from
   gated to PROVEN WITH KEYS: the edited re-encode changed the LZ4
   stream length and the total file size, updated +0x18, +0x1C, +0x168
