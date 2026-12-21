@@ -591,18 +591,48 @@ ScriptSaveBlocks (counts PROVEN in both samples). Of the 82:
 - 2 more are identified by role from the decoded data itself:
   $0xd3f59a5e is the inventories section (21 inventories; the first two
   are the protagonists) and $0x0635cbd9 is the stats section.
-- 14 remain fully unidentified: $0x6df5d2cf, $0x7f587594, $0x038b7dfc,
-  $0x84ca8078, $0x148e710f, $0xdbf71c51, $0xe4fcc5fa, $0xe576e2f2,
-  $0x749dffa7, $0xbb410330, $0xc2789fda, $0xbc20f32c, $0xa9bfefa7,
-  $0xc99f0815.
+- 14 are proven by the deep search (exact joaat recompute against the
+  block names in ethanaldrich FORMAT.txt; see the addendum at the end of
+  this section): UnlockInfo_2_0 $0x6df5d2cf, UnlockInfo_2_1 $0x7f587594,
+  UnlockInfo_2_2 $0x038b7dfc, UnlockInfo_2_3 $0x84ca8078,
+  UnlockInfo_FlagNew $0x148e710f, PlayerDiscoverables_2 $0xdbf71c51,
+  Collectibles_2 $0xe4fcc5fa, OpportunityDataStorage $0xe576e2f2,
+  WorldEvents_2 $0x749dffa7, ScriptFlowTaskLog $0xbb410330,
+  ScriptCellphoneComms $0xc2789fda, ScriptCellphoneDynamicMessage
+  $0xbc20f32c, ScriptVaultAchievementTracking $0xa9bfefa7,
+  ScriptWorldEventSequence $0xc99f0815.
 
-That is 68 of 82 blocks functionally identified. The full map (per-block
+That is 82 of 82 blocks carrying proven names: 66 dictionary, 2
+role-identified, 14 proven by the deep search. The full map (per-block
 sizes in both samples, field paths, types, sample values, and per-block
 change status across the two saves) lives in research/jsav-catalog.md and
 research/jsav-catalog.json and is not duplicated here. One catalog fact
 matters for E6: the Garages block ($0x72194fcc) holds two empty arrays in
 both samples, so no populated garage row has ever been observed in this
 project's data.
+
+Deep-search addendum (2026-12-21): the 14 deep-search block names above
+come from research/deepsearch/REPORT.md, each proven by exact joaat
+recompute against the block list in ethanaldrich's gta6-save-editor
+FORMAT.txt (names from the game). The same pass named vehicle models
+from the vehicle record blob: in each vehicle record, the Saved data
+blob ($0x08ccb621) carries a u32 LE model hash at offset 20 and a u32 LE
+spec hash at offset 16, and the model hash at offset 20 names the model
+through the proven vehicle table (research/dicts/vehicles.tsv, 324
+models, every hash recompute-verified). Correction to the deep search
+report: its claim that both offsets recompute exactly for all 14 records
+is inaccurate for one record, the Elegy edition car. For that record
+offset 20 is 0x88093e1b, which is not in vehicles.tsv and is not
+joaat(elegy); it is the GTA+ Elegy edition model (prior art on disk:
+research/prior-art/astraxo-gta6-save-editor/engine/sgx/garagedata.py,
+garagevariants.py and garage.py, corroborated by offset 16 in both
+samples), and its offset 16 is 0x6e011784 = joaat(elegy_base_spec): the
+spec hash follows the base model (elegy), not the edition model's own
+name. For the other 13 models, model and base model coincide and both
+offsets recompute exactly as originally stated. The editor names
+vehicles from offset 20 only, and its vehicle table carries one sourced
+extra entry, 0x88093e1b = elegy (GTA+ edition), from the astraxo prior
+art above.
 
 ## E4. The money model, verified and corrected on real data
 
