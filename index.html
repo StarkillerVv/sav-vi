@@ -1521,10 +1521,13 @@ function rInventory2(){
  const list = sarcList(); if(!list.some(sarcReady)) return p2SealedHTML(p2ForceFam === "weapons" ? "Weapons" : "Inventory") + rCatalogBrowse(p2ForceFam === "weapons" ? "weapons" : "items");
  const q = globalQ.toLowerCase();
  const famLock = p2ForceFam || "";
- let h = '<div class="card p2-panel"><h2>' + (famLock === "weapons" ? p2L("Weapons", "Armes") : famLock === "mods" ? p2L("Vehicle mods", "Mods vehicule") : p2L("Inventory", "Inventaire")) + '</h2><p class="small mut">' + p2L("Owned rows come from the decoded inventories. A card uses the item name when the research table has one. When only the slot is known, the card is titled from that slot. Vehicle mods are on the Mods tab. A probable badge means the part name was built from the researched slot pattern for that car. Search the full dictionary to add something this character does not own yet. A proven slot copies a row already in the save and is classed caution. An experimental row borrows a slot and is classed game-breaking: the game may ignore it. Cash stays in Economy. The stepper edits the first stacked row.", "Les lignes possedees viennent des inventaires decodes. Cherchez dans le dictionnaire complet pour ajouter un objet absent. Un emplacement prouve copie une ligne deja presente (prudence). Une ligne experimentale emprunte un emplacement (risque de corruption) : le jeu peut l ignorer. L argent reste dans Economie. Le compteur modifie la premiere ligne empilee.") + '</p><input id="gq" placeholder="' + p2L("Search owned items and the dictionary", "Rechercher les objets et le dictionnaire") + '" value="' + esc(globalQ) + '" style="width:100%"></div>';
+ const intro = famLock === "mods"
+  ? p2L("Paint, wheels and parts stored on the characters. Inventory items are not listed here, and nothing is added from this page. A probable badge means the part name was built from the researched slot pattern.", "Peinture, jantes et pieces enregistrees sur les personnages. Les objets d inventaire ne sont pas ici, et rien ne s ajoute depuis cette page.")
+  : p2L("Owned rows come from the decoded inventories. A card uses the item name when the research table has one. When only the slot is known, the card is titled from that slot. Vehicle mods are on the Mods tab. A probable badge means the part name was built from the researched slot pattern for that car. Search the full dictionary to add something this character does not own yet. A proven slot copies a row already in the save and is classed caution. An experimental row borrows a slot and is classed game-breaking: the game may ignore it. Cash stays in Economy. The stepper edits the first stacked row.", "Les lignes possedees viennent des inventaires decodes. Cherchez dans le dictionnaire complet pour ajouter un objet absent. Un emplacement prouve copie une ligne deja presente (prudence). Une ligne experimentale emprunte un emplacement (risque de corruption) : le jeu peut l ignorer. L argent reste dans Economie. Le compteur modifie la premiere ligne empilee.") + '</p><input id="gq" placeholder="' + (famLock === "mods" ? p2L("Search mods", "Rechercher les mods") : p2L("Search owned items and the dictionary", "Rechercher les objets et le dictionnaire")) + '" value="' + esc(globalQ) + '" style="width:100%"></div>';
  for(const c of list){ if(!sarcReady(c)) continue;
   const sec = p2Section(c, P2_INV_HASH); const invs = (sec && sec.inner[P2_K.invs]) || [];
   h += '<div class="card p2-panel"><h3>' + esc(c.id) + " | " + esc(c.title) + '</h3>';
+  let shownOwners = 0;
   for(const ow of P2_OWNERS){ const m = p2InvModel(c, ow.inv); if(!m) continue;
    const agg = {};
    for(let r = 0; r < m.items.length; r++){ const id = m.items[r] >>> 0; if(id === P2_CASH) continue;
@@ -1543,8 +1546,10 @@ function rInventory2(){
     agg[k].qty += m.qtys[r]; agg[k].rows++;
    }
    const rows = Object.values(agg).filter(a => { const r = p2RowTitle(a.id, a.slot); const blob = ((r && (r.label + " " + r.name)) || "").toLowerCase(); return !q || blob.includes(q) || p2hex(a.id).includes(q) || String(a.slot).includes(q); }).sort((a, b) => { const ra = p2RowTitle(a.id, a.slot), rb = p2RowTitle(b.id, b.slot); return ((ra && ra.label) || "~").localeCompare((rb && rb.label) || "~"); });
+   if(famLock === "mods" && !rows.length) continue;
+   shownOwners++;
    const mode = p2InvViewMode();
-   h += '<h4>' + esc(ow.name) + p2L(" | inventory ", " | inventaire ") + ow.inv + " | " + rows.length + p2L(" distinct items", " objets distincts") + '</h4>';
+   h += '<h4>' + esc(ow.name) + (famLock === "mods" ? (" | " + rows.length + p2L(" mods", " mods")) : (p2L(" | inventory ", " | inventaire ") + ow.inv + " | " + rows.length + p2L(" distinct items", " objets distincts"))) + '</h4>';
    h += '<div class="filterbar"><button data-act="invview" data-view="table" class="' + (mode === "table" ? "on" : "") + '">Table</button><button data-act="invview" data-view="cards" class="' + (mode === "cards" ? "on" : "") + '">Cards</button></div>';
    const qtyCtl = (a) => { const down = Math.max(0, (a.firstQty | 0) - 1), up = (a.firstQty | 0) + 1; const label = a.rows > 1 ? (p2fmt(a.firstQty) + " / " + p2fmt(a.qty)) : p2fmt(a.qty); return '<span class="stepper"><button type="button" data-p2act="setqty" data-c="' + esc(c.id) + '" data-inv="' + ow.inv + '" data-row="' + a.firstRow + '" data-val="' + down + '" aria-label="Decrease">-</button><b class="qty">' + label + '</b><button type="button" data-p2act="setqty" data-c="' + esc(c.id) + '" data-inv="' + ow.inv + '" data-row="' + a.firstRow + '" data-val="' + up + '" aria-label="Increase">+</button></span>'; };
    if(mode === "cards"){
@@ -1554,12 +1559,17 @@ function rInventory2(){
    }
    if(rows.length > (mode === "cards" ? 120 : 220)) h += '<p class="small mut">' + p2L("Refine the search to see the rest.", "Affinez la recherche pour voir le reste.") + '</p>';
   }
+  if(famLock === "mods"){
+   if(!shownOwners) h += '<p class="small mut">' + p2L("No vehicle mods on Lucia or Jason in this container.", "Aucun mod vehicule sur Lucia ou Jason dans ce conteneur.") + '</p>';
+   h += '</div>';
+   continue;
+  }
   h += '<p class="small mut">' + p2L("Other inventories in this container: ", "Autres inventaires dans ce conteneur : ") + invs.length + p2L(" total. Inventories 2 and up hold world, vehicle and ambient state.", " au total. Les inventaires 2 et plus portent l etat du monde, des vehicules et de l ambiance.") + '</p>';
   const target = P2_OWNERS.find(o => o.inv === p2AddInv) || P2_OWNERS[0];
   const tm = p2InvModel(c, target.inv);
   h += '<h4>' + p2L("Add item to ", "Ajouter un objet a ") + esc(target.name) + '</h4>';
   if(!famLock) h += '<div class="filterbar">' + ["all","weapons","vehicles","gear","other"].map(f => '<button data-act="invfam" data-fam="' + f + '" class="' + (p2AddFam === f ? "on" : "") + '">' + f + '</button>').join("") + '</div>';
-  else h += '<p class="small mut">' + p2L("Weapons dictionary only. The Inventory tab has every family.", "Dictionnaire des armes seulement. L onglet Inventaire a toutes les familles.") + '</p>';
+  else if(famLock === "weapons") h += '<p class="small mut">' + p2L("Weapons dictionary only. The Inventory tab has every family.", "Dictionnaire des armes seulement. L onglet Inventaire a toutes les familles.") + '</p>';
   h += '<div class="rowline fieldrow"><label class="small">' + p2L("Owner ", "Proprietaire ") + '<select id="p2addowner-' + esc(c.id) + '">' + P2_OWNERS.map(o => '<option value="' + o.inv + '"' + (o.inv === target.inv ? " selected" : "") + '>' + esc(o.short) + '</option>').join("") + '</select></label><label class="small">' + p2L("Qty ", "Qte ") + '<input type="number" id="p2addqty-' + esc(c.id) + '" value="1" min="1" style="width:90px"></label></div>';
   if(tm){
    const fam = famLock || p2AddFam;
